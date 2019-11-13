@@ -1,4 +1,4 @@
-# WIP
+# Explanation
 
 Welcome to the ItemPool wiki!
 
@@ -35,7 +35,7 @@ The GetPool method :
 ![](https://image.noelshack.com/fichiers/2019/46/2/1573571136-objectpool-part-3.png)
 
 - The SetNewPool method take the info needed for the pool setup in the Spawnpref. (see below)
-- The ReturnToPool unactive the specified GameObject. (We say that it is in the pool)
+- The ReturnToPool disable the specified GameObject. (We say that it is in the pool)
 
 Next Step the Entity script.
 
@@ -44,3 +44,60 @@ Next Step the Entity script.
 -The RequireComponent is used to force the presence of a required component (a rigidbody in our case) on the object where we put the script on.
 - We obviously need a reference to it's own rigidbody.
 - And we add an ID in case we need it.
+
+The OnEnable method : 
+
+- We Add an impulse to make the GameObject move when out of pool. (this is an exemple of what we can do with pooled objects)
+
+The OnTriggerEnter method : 
+
+- if two entities collides those entities return to the pool
+
+Now we'll explore the GameManager
+
+![](https://image.noelshack.com/fichiers/2019/46/3/1573634751-gamemanager-part-1.png)
+
+The variables : 
+
+- Pref -> the reference of the S.O containing all the presets.
+- SpawnInterval -> the float driving the spawn timer.
+- _timer -> the float incremented which will be used for timer's check.
+- Spawners -> the list of spawners where we'll make the pooled objects out when unpool.
+- _instance1 and instance2 -> the GameObjects where we'll store the unpooled object in The Spawner method.
+- Finished -> the boolean driving the access to the Spawner method's content.
+
+In the Start method : 
+
+- Set the default value of finished to false. (you can do it directly in the variable declaration)
+- Calling The GetPool method with the ObjectPool singleton to create a pool to make it parent of all the pool's objects.
+
+The FixedUpdate method : 
+
+We uuse a FixedUpdate to use the update driven by Time.deltaTime instead of CPU speed.
+
+- We increment _timer with Time.deltaTime
+- if the _timer variable get up to the chosen SpawnInterval set Finished to false and call the Spawner method
+
+![](https://image.noelshack.com/fichiers/2019/46/3/1573634751-gamemanager-part-2.png)
+
+The Spawner method : 
+
+- Firstly we reset the _timer variable.
+- We unpool two GameObject and assign them to _instance1 and _instance2.
+- We call the SetupInstance method for each GameObjects.
+- When the treatment is done we set Finished to true.
+
+The SetupInstance method : 
+
+- We put the given GameObject at the position of a random spawner.
+- We enable the given GameObject.
+
+The last thing to see is the SpawnPref : 
+
+![](https://image.noelshack.com/fichiers/2019/46/3/1573637211-spawnpref.png)
+
+The SpawnPref is a ScriptableObject, a Data file stored in project window, its variables values are keep everytime even if we modify them in play mode.
+
+- We use CreateAssetMenu so we can create it as we create a material or any other Projects assets.
+- It take a list of entities which are those we want to pool.
+_ Finally it also take the number of instance we want.
