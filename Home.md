@@ -100,4 +100,4 @@ The SpawnPref is a ScriptableObject, a Data file stored in project window, its v
 
 - We use CreateAssetMenu so we can create it as we create a material or any other Projects assets.
 - It take a list of entities which are those we want to pool.
-_ Finally it also take the number of instance we want.
+- Finally it also take the number of instance we want.
